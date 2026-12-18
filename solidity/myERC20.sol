@@ -9,6 +9,7 @@ interface IERC20 {
     function transfer(address to,uint256 amount) external returns(bool);
     function allowance(address owner,address spender) external view returns(uint256);
     function approve(address spender, uint256 amount) external returns(bool);
+    function transferFrom(address spender,address to, uint256 amount) external returns(bool);
 }
 
 contract MyERC20 is IERC20{
@@ -86,6 +87,7 @@ contract MyERC20 is IERC20{
         _balances[from] -= amount;
         _balances[to] += amount;
         emit Transfer(from, to, amount);
+        return true;
     }
 
     function batchTransfer(address[] calldata recipients,uint256[] calldata amounts)external whenNotPaused{
@@ -103,5 +105,38 @@ contract MyERC20 is IERC20{
             _balances[to] += amt;
             emit Transfer(sender, to, amt);
         }
+    }
+}
+
+contract TokenSwap{
+    event Swap(
+        address indexed user,
+        address indexed tokenIn,
+        address indexed tokenOunt,
+        uint256 amountIn,
+        uint256 amountOut
+    );
+
+    uint256 public rate;
+    address public tokenIn;
+    address public tokenOut;
+
+    constructor(address _tokenIn,address _tokenOut,uint256 _rate){
+        tokenIn = _tokenIn;
+        tokenOut = _tokenOut;
+        rate = _rate;
+    }
+
+    function swap(uint256 amountIn) external{
+        require(amountIn > 0,"amount zero");
+        uint256 amountOut = amountIn * rate;
+
+        bool ok = IERC20(tokenIn).transferFrom(msg.sender, address(this), amountIn);
+        require(ok,"transferFrom failed");
+        
+        ok = IERC20(tokenOut).transfer(msg.sender,amountOut);
+        require(ok, "transfer out failed");
+
+        emit Swap(msg.sender, tokenIn, tokenOut, amountIn, amountOut);
     }
 }
