@@ -23,6 +23,9 @@ contract MyERC20 is IERC20{
     address public owner;
     bool public paused;
 
+    error notOwner();
+    error isPaused();
+
     constructor(string memory _name,string memory _symbol,uint8 _decaimals,uint256 initSupply){
         name = _name;
         symbol = _symbol;
@@ -35,12 +38,12 @@ contract MyERC20 is IERC20{
     }
 
     modifier onlyOwner(){
-        require(msg.sender == owner,"now owner");
+        if (msg.sender != owner) revert notOwner();
         _;
     }
      
     modifier whenNotPaused(){
-        require(!paused,"contract paused");
+        if (paused) revert isPaused();
         _;
     } 
 
