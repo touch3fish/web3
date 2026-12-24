@@ -7,10 +7,10 @@ contract StringDemo{
     using Strings for uint256;
     using Strings for address;
 
-    function numToString(uint256 n) external pure returns(string memory){
+    function numToString(uint256 n) external view returns(string memory){
         return n.toString();
     }
-    function addrHex(address a) external pure returns(string memory){
+    function addrHex(address a) external view returns(string memory){
         return a.toHexString();
     }
 }
